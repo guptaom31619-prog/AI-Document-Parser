@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+
+# Tests and dev files
+test_*.txt
+test_*.eml
+test_*.pdf
+
+# Frontend
+frontend/
+
+# Environment
+.env
+
+# Git
+.git/
+.gitignore
+
+# Editor
+.vscode/
+.idea/

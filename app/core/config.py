@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     )
 
     # Application
-    app_name: str = "AI Document Processor"
+    app_name: str = "AI Document Parser"
     app_version: str = "0.1.0"
     debug: bool = False
 

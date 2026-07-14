@@ -5,7 +5,7 @@
 # ── Default ────────────────────────────────────────────────────────────────────
 help:
 	@echo ""
-	@echo "  AI Document Processor — available commands"
+	@echo "  AI Document Parser — available commands"
 	@echo ""
 	@echo "  Local development"
 	@echo "  ─────────────────────────────────────────"

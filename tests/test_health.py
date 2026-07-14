@@ -14,7 +14,7 @@ def test_health_check_returns_ok(client: TestClient):
 
 def test_health_check_service_name(client: TestClient):
     response = client.get("/api/v1/health")
-    assert response.json()["service"] == "AI Document Processor"
+    assert response.json()["service"] == "AI Document Parser"
 
 
 def test_openapi_schema_accessible(client: TestClient):

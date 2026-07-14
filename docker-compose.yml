@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ai-document-processor-api
+    container_name: ai-document-parser-api
     ports:
       - "8000:8000"
     env_file:
@@ -27,7 +27,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: ai-document-processor-frontend
+    container_name: ai-document-parser-frontend
     ports:
       - "80:80"
     networks:
@@ -39,7 +39,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: ai-document-processor-redis
+    container_name: ai-document-parser-redis
     networks:
       - internal
     restart: unless-stopped

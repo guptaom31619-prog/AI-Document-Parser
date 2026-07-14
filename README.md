@@ -1,123 +1,88 @@
-# AI Document Processor
+# AI Document Parser
 
-A production-ready AI microservice that accepts **PDF, TXT, and EML** files, extracts their text, and returns structured analysis powered by **GPT-4o-mini** — with Redis caching, Langfuse LLM observability, and a React frontend.
+[![CI](https://github.com/guptaom31619-prog/AI-Document-Parser/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaom31619-prog/AI-Document-Parser/actions/workflows/ci.yml)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-![CI](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/ci.yml/badge.svg)
+> Demo project — upload a **PDF**, **TXT**, or **EML** file and get structured AI analysis (summary, type, key points, entities) powered by GPT-4o-mini.
+
+---
+
+## What this demo shows
+
+- Full-stack AI document pipeline (FastAPI + React)
+- Text extraction for PDF / TXT / EML
+- OpenAI GPT-4o-mini structured JSON analysis
+- Redis caching by content hash (identical docs skip the LLM)
+- Optional Langfuse tracing for LLM observability
+- Docker Compose one-command stack
+- GitHub Actions CI (lint · test · build)
 
 ---
 
 ## Stack
 
-| Layer | Technology |
+| Layer | Tech |
 |---|---|
-| Backend | FastAPI · Python 3.11 · Gunicorn + UvicornWorker |
+| Backend | FastAPI · Python 3.11 · Poetry |
 | LLM | OpenAI GPT-4o-mini |
-| Caching | Redis 7 (AOF persistence, 1-hour TTL) |
-| Observability | Loguru (structured logs) · Langfuse (LLM cost + trace) |
-| Frontend | React 19 · TypeScript · Vite 7 |
+| Cache | Redis 7 |
+| Observability | Loguru · Langfuse (optional) |
+| Frontend | React 19 · TypeScript · Vite |
 | Containers | Docker · Docker Compose |
-| CI/CD | GitHub Actions |
-| Dependency mgmt | Poetry (backend) · npm (frontend) |
+| CI | GitHub Actions |
 
 ---
 
-## Features
-
-- Upload **PDF**, **TXT**, or **EML** files via REST API or browser UI
-- Extracts text using `pypdf` (PDF), stdlib `email` (EML), UTF-8 decode (TXT)
-- Sends extracted text to GPT-4o-mini and returns:
-  - Summary
-  - Document type
-  - Key points
-  - Important entities
-- **Redis cache** keyed by SHA-256 hash of content — identical documents skip the LLM entirely
-- **Langfuse tracing** — every LLM call records prompt, response, token usage, and cost
-- **Structured JSON logs** on every request via Loguru
-- **GitHub Actions CI** — lint, type-check, test, and Docker build on every push
-
----
-
-## Project Structure
+## Project structure
 
 ```
 .
-├── .github/
-│   └── workflows/
-│       └── ci.yml              # CI: lint + test + build on every push
+├── .github/workflows/ci.yml   # Lint, test, Docker build on every push
 ├── app/
-│   ├── api/v1/
-│   │   ├── documents.py        # POST /api/v1/documents/upload
-│   │   ├── health.py           # GET  /api/v1/health
-│   │   └── router.py
-│   ├── core/
-│   │   ├── config.py           # Pydantic settings — reads from .env
-│   │   ├── langfuse_client.py  # Langfuse singleton
-│   │   ├── logger.py           # Loguru structured sink
-│   │   └── redis_client.py     # Async Redis get/set wrapper (1-hour TTL)
-│   ├── schemas/
-│   │   └── document.py         # Pydantic response models
-│   └── services/
-│       ├── document_service.py # Text extraction + cache logic
-│       └── llm_service.py      # OpenAI call + Langfuse generation
-├── frontend/
-│   ├── src/
-│   │   ├── api/documentApi.ts  # fetch wrapper (uses VITE_API_URL)
-│   │   ├── components/
-│   │   │   ├── FileUpload.tsx
-│   │   │   ├── Loader.tsx
-│   │   │   └── ResultCard.tsx
-│   │   └── types/document.ts   # TypeScript interfaces
-│   ├── Dockerfile              # Node build → Nginx production image
-│   ├── nginx.conf              # SPA fallback + /api reverse proxy
-│   └── .env.example
-├── tests/
-│   ├── conftest.py             # Shared fixtures (TestClient)
-│   ├── test_health.py
-│   └── test_schemas.py
-├── main.py                     # FastAPI app factory + lifespan
-├── Dockerfile                  # Multi-stage Python → Gunicorn
-├── docker-compose.yml          # Full stack: api + frontend + redis
-├── Makefile                    # Developer shortcuts
-├── pyproject.toml              # Poetry dependencies + tool config
-└── .env.example                # All env vars documented (no secrets)
+│   ├── api/v1/                # HTTP routes (upload, health)
+│   ├── core/                  # Config, Redis, logging, Langfuse
+│   ├── schemas/               # Pydantic models
+│   └── services/              # Extraction + LLM logic
+├── frontend/                  # React UI
+├── tests/                     # Pytest suite
+├── main.py                    # FastAPI entrypoint
+├── Dockerfile                 # Backend image
+├── docker-compose.yml         # api + frontend + redis
+├── Makefile                   # Dev shortcuts
+└── pyproject.toml
 ```
 
 ---
 
-## Quick Start
+## Quick start
 
 ### Prerequisites
 
 - Python 3.11+
 - Node 20+
-- Poetry — `curl -sSL https://install.python-poetry.org | python3 -`
-- Redis — `brew install redis` (macOS) or use Docker
-- Docker + Docker Compose (for containerised run)
+- [Poetry](https://python-poetry.org/docs/#installation)
+- Redis (`brew install redis` on macOS, or use Docker)
+- Docker (optional, for the full stack)
 
 ### 1. Clone & configure
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
-cd YOUR_REPO
+git clone https://github.com/guptaom31619-prog/AI-Document-Parser.git
+cd AI-Document-Parser
 
-# Backend env
 cp .env.example .env
-# Edit .env — set OPENAI_API_KEY (and optionally Langfuse keys)
+# Set OPENAI_API_KEY in .env
 
-# Frontend env
 cp frontend/.env.example frontend/.env
-# Edit frontend/.env — set VITE_API_URL if your backend is not on localhost:8000
 ```
 
-### 2. Install dependencies
+### 2. Install & run locally
 
 ```bash
 make install
-```
-
-### 3. Run locally (dev mode)
-
-```bash
 make dev
 ```
 
@@ -125,9 +90,9 @@ make dev
 |---|---|
 | Frontend | http://localhost:5173 |
 | Backend API | http://localhost:8000 |
-| Swagger UI | http://localhost:8000/docs |
+| Swagger docs | http://localhost:8000/docs |
 
-### 4. Run with Docker (production-like)
+### 3. Or run with Docker
 
 ```bash
 make docker-up
@@ -135,55 +100,50 @@ make docker-up
 
 | Service | URL |
 |---|---|
-| Frontend (nginx) | http://localhost |
+| Frontend | http://localhost |
 | Backend API | http://localhost:8000 |
 
 ```bash
-make docker-down   # stop everything
-make docker-logs   # follow container logs
-make docker-clean  # remove containers, images, volumes
+make docker-down
 ```
 
 ---
 
-## Environment Variables
+## Environment variables
 
-### Backend — `.env` (copy from `.env.example`)
-
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `OPENAI_API_KEY` | ✅ | — | Your OpenAI API key |
-| `REDIS_URL` | ✅ | `redis://localhost:6379` | `redis://redis:6379` when using Docker |
-| `ALLOWED_ORIGINS` | ✅ | `["http://localhost:5173"]` | JSON array of allowed CORS origins |
-| `LANGFUSE_PUBLIC_KEY` | ⬜ | `""` | Langfuse project public key |
-| `LANGFUSE_SECRET_KEY` | ⬜ | `""` | Langfuse project secret key |
-| `LANGFUSE_BASE_URL` | ⬜ | `https://cloud.langfuse.com` | Langfuse host |
-| `DEBUG` | ⬜ | `false` | Enable hot-reload (dev only) |
-| `PORT` | ⬜ | `8000` | Uvicorn/Gunicorn listen port |
-
-### Frontend — `frontend/.env` (copy from `frontend/.env.example`)
+### Backend (`.env`)
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `VITE_API_URL` | ⬜ | `""` (same origin) | Backend base URL — leave empty when using nginx proxy |
+| `OPENAI_API_KEY` | yes | — | OpenAI API key |
+| `REDIS_URL` | no | `redis://localhost:6379` | Use `redis://redis:6379` in Docker |
+| `ALLOWED_ORIGINS` | no | `["http://localhost:5173"]` | CORS origins (JSON array) |
+| `LANGFUSE_PUBLIC_KEY` | no | `""` | Optional Langfuse key |
+| `LANGFUSE_SECRET_KEY` | no | `""` | Optional Langfuse secret |
+| `DEBUG` | no | `false` | Hot-reload for local dev |
+| `PORT` | no | `8000` | API port |
 
-> **Never commit `.env` files.** Both are listed in `.gitignore`. Only `.env.example` files are committed.
+### Frontend (`frontend/.env`)
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `VITE_API_URL` | no | `""` | Backend base URL; empty = same origin / nginx proxy |
+
+Never commit `.env` files — only `.env.example` is tracked.
 
 ---
 
-## API Reference
+## API
 
 ### `GET /api/v1/health`
 
 ```json
-{ "status": "ok", "service": "AI Document Processor", "version": "0.1.0" }
+{ "status": "ok", "service": "AI Document Parser", "version": "0.1.0" }
 ```
 
 ### `POST /api/v1/documents/upload`
 
-**Form field:** `file` — accepts `.pdf`, `.txt`, or `.eml`
-
-**Success `200`:**
+**Form field:** `file` (`.pdf`, `.txt`, or `.eml`)
 
 ```json
 {
@@ -193,70 +153,48 @@ make docker-clean  # remove containers, images, volumes
   "llm_analysis": {
     "summary": "...",
     "document_type": "report",
-    "key_points": ["...", "..."],
-    "important_entities": ["...", "..."]
+    "key_points": ["..."],
+    "important_entities": ["..."]
   }
 }
 ```
 
-`"cached": true` — Redis served the result; no OpenAI call was made.
-
-**Error responses:**
-
-| Code | Reason |
+| Code | Meaning |
 |---|---|
-| `415` | Unsupported file type (only PDF, TXT, EML accepted) |
-| `422` | Corrupt or unreadable file |
-| `502` | OpenAI API failure or invalid JSON response |
+| `415` | Unsupported file type |
+| `422` | Unreadable / corrupt file |
+| `502` | LLM failure |
 
-Full interactive docs available at `/docs` (Swagger UI) and `/redoc`.
+Interactive docs: `/docs` · `/redoc`
 
 ---
 
-## CI/CD
-
-GitHub Actions runs on every push and pull request:
-
-| Job | Steps |
-|---|---|
-| **backend** | Ruff lint · Ruff format check · pytest |
-| **frontend** | ESLint · TypeScript type-check · Vite production build |
-| **docker** | Build backend image · Build frontend image |
-
-Update the badge URL at the top of this file with your actual repository path.
-
----
-
-## Makefile Commands
+## Makefile
 
 ```bash
-make install        # poetry install + npm ci
-make dev            # Redis + backend + frontend in one terminal
-make dev-backend    # Backend only (port 8000)
-make dev-frontend   # Frontend only (port 5173)
-make lint           # ruff check app/
-make format         # ruff format app/
-make test           # pytest tests/ -v
-make docker-up      # Build + start full Docker stack (detached)
-make docker-down    # Stop containers
-make docker-logs    # Follow all container logs
-make docker-clean   # Remove containers, images, volumes
+make install        # poetry + npm install
+make dev            # Redis + backend + frontend
+make lint           # ruff check
+make format         # ruff format
+make test           # pytest
+make docker-up      # full stack
+make docker-down    # stop stack
 ```
 
 ---
 
-## Security
+## CI
 
-- `.env` files are listed in `.gitignore` — **secrets are never committed**
-- Only `.env.example` files (with empty/placeholder values) are committed
-- Redis is **not exposed** outside the Docker network (internal only)
-- Production Docker image runs as a **non-root user** (UID 1001)
-- No dev dependencies are installed in the production image
-- CORS is restricted to configured origins — no wildcard `*` in production
-- Secret key files (`.pem`, `.key`, `credentials.json`, service account JSON) are explicitly git-ignored
+On every push and pull request, GitHub Actions runs:
+
+| Job | Checks |
+|---|---|
+| **Backend** | Ruff lint · format · pytest |
+| **Frontend** | ESLint · TypeScript · Vite build |
+| **Docker** | Backend + frontend image builds |
 
 ---
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

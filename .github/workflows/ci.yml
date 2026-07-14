@@ -6,16 +6,16 @@ on:
   pull_request:
     branches: ["**"]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  # ─────────────────────────────────────────────
-  # Backend: lint + test
-  # ─────────────────────────────────────────────
   backend:
     name: Backend (Python)
     runs-on: ubuntu-latest
 
     env:
-      # Provide dummy values so pydantic-settings doesn't fail on import
       OPENAI_API_KEY: "sk-dummy"
       REDIS_URL: "redis://localhost:6379"
       LANGFUSE_PUBLIC_KEY: "dummy"
@@ -39,7 +39,6 @@ jobs:
 
       - name: Cache Poetry virtualenv
         uses: actions/cache@v4
-        id: poetry-cache
         with:
           path: .venv
           key: venv-${{ runner.os }}-py3.11-${{ hashFiles('poetry.lock') }}
@@ -47,8 +46,7 @@ jobs:
             venv-${{ runner.os }}-py3.11-
 
       - name: Install dependencies
-        if: steps.poetry-cache.outputs.cache-hit != 'true'
-        run: poetry install --no-interaction
+        run: poetry install --no-interaction --no-root
 
       - name: Lint with Ruff
         run: poetry run ruff check app/
@@ -59,9 +57,6 @@ jobs:
       - name: Run tests
         run: poetry run pytest tests/ -v --tb=short
 
-  # ─────────────────────────────────────────────
-  # Frontend: lint + build
-  # ─────────────────────────────────────────────
   frontend:
     name: Frontend (Node / React)
     runs-on: ubuntu-latest
@@ -90,9 +85,6 @@ jobs:
       - name: Type-check & build
         run: npm run build
 
-  # ─────────────────────────────────────────────
-  # Docker: verify both images build successfully
-  # ─────────────────────────────────────────────
   docker:
     name: Docker build check
     runs-on: ubuntu-latest

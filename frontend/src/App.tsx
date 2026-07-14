@@ -29,7 +29,7 @@ export default function App() {
       {/* Title */}
       <div style={{ textAlign: "center", marginBottom: 40 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.5px" }}>
-          AI Document Processor
+          AI Document Parser
         </h1>
         <p style={{ color: "#6e6e73", marginTop: 8, fontSize: 15 }}>
           Upload a PDF, TXT or EML file and get instant AI-powered analysis

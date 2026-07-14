@@ -1,9 +1,10 @@
 [tool.poetry]
-name = "ai-document-processor"
+name = "ai-document-parser"
 version = "0.1.0"
-description = "AI Document Processing microservice"
-authors = ["Your Name <you@example.com>"]
+description = "Demo: AI document parser — PDF/TXT/EML upload with GPT-4o-mini analysis"
+authors = ["Om Gupta <guptaom31619-prog@users.noreply.github.com>"]
 readme = "README.md"
+license = "MIT"
 packages = [{ include = "app" }]
 
 [tool.poetry.dependencies]

@@ -13,7 +13,7 @@ from app.core.logger import setup_logging
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
-    logger.info("Application startup complete", )
+    logger.info("Application startup complete")
     yield
     logger.info("Application shutting down")
 
